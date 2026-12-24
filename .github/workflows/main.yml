@@ -1,0 +1,49 @@
+
+name: Buat APK MLBB Vault
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil file
+        uses: actions/checkout@v4
+
+      - name: Siapkan Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Siapkan Android
+        uses: android-actions/setup-android@v4
+
+      - name: Ekstrak website
+        run: |
+          mkdir project
+          unzip -o MLBB_Vault_Publik_PWA_dan_APK.zip -d project
+
+      - name: Buat APK
+        working-directory: project
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Simpan APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MLBB-Vault-APK
+          path: project/android/app/build/outputs/apk/debug/app-debug.apk
+          
